@@ -6,6 +6,7 @@ import RegisterScreen from '../screens/RegisterScreen';
 import HomeScreen from '../screens/HomeScreen';
 import MathChallengeScreen from '../screens/MathChallengeScreen';
 import DifficultySelectionScreen from '../screens/DifficultySelectionScreen';
+import ChallengeManagementScreen from '../screens/ChallengeManagementScreen';
 
 type AuthStackParamList = {
   Login: undefined;
@@ -15,6 +16,7 @@ type AuthStackParamList = {
   MathChallenge: {
     difficulty: string;
   };
+  ChallengeManagement: undefined;
 };
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
@@ -57,6 +59,11 @@ export default function AuthNavigator({
         name="MathChallenge"
         component={MathChallengeScreen}
       />
+
+      <Stack.Screen
+        name="ChallengeManagement"
+        component={ChallengeManagementScreen}
+/>
 
     </Stack.Navigator>
   );

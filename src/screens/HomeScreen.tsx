@@ -22,6 +22,7 @@ type HomeScreenProps = NativeStackScreenProps<
     Home: undefined;
     DifficultySelection: undefined;
     MathChallenge: { difficulty: string };
+    ChallengeManagement: undefined;
   },
   'Home'
 >;
@@ -227,6 +228,16 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           </Text>
 
         </View>
+
+        {/* Challenge Management Button */}
+        <TouchableOpacity
+          style={styles.managementButton}
+          onPress={() => navigation.navigate('ChallengeManagement')}
+        >
+          <Text style={styles.managementButtonText}>
+            ⚙️ Manage Challenges
+          </Text>
+        </TouchableOpacity>
 
         {/* Logout */}
         <TouchableOpacity
@@ -441,10 +452,26 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
+  managementButton: {
+    backgroundColor: '#6C3CE9',
+    marginHorizontal: 20,
+    marginTop: 20,
+    padding: 15,
+    borderRadius: 14,
+    alignItems: 'center',
+    elevation: 3,
+  },
+
+  managementButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
   logoutButton: {
     backgroundColor: '#6C3CE9',
     marginHorizontal: 20,
-    marginTop: 25,
+    marginTop: 15,
     marginBottom: 30,
     padding: 15,
     borderRadius: 14,

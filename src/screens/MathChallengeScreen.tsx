@@ -5,9 +5,18 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+import { getChallengesByType } from '../services/challengeService';
+
+import type {
+  BrainChallenge,
+  DifficultyLevel,
+} from '../types/BrainChallenge';
+
 
 type RootStackParamList = {
   Login: undefined;
@@ -22,150 +31,322 @@ type Props = NativeStackScreenProps<
   'MathChallenge'
 >;
 
-export default function MathChallengeScreen({ route, navigation }: Props) {
 
-  const difficulty = route.params.difficulty;
+// Hardcoded Question Type
+
+type MathQuestion = {
+  title: string;
+  question: string;
+  options: string[];
+  answer: string;
+  points: number;
+};
+
+
+export default function MathChallengeScreen({
+  route,
+  navigation,
+}: Props) {
+
+  const difficulty = route.params.difficulty as DifficultyLevel;
+
+
+  const [firebaseQuestions, setFirebaseQuestions] = useState<BrainChallenge[]>([]);
+
+  const [loading, setLoading] = useState(true);
 
   const [score, setScore] = useState(0);
+
   const [timeLeft, setTimeLeft] = useState(60);
+
   const [questionNumber, setQuestionNumber] = useState(1);
-  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+
   const [gameOver, setGameOver] = useState(false);
 
-  // Questions based on difficulty
-  const questions = {
+
+  // HARDCODED QUESTIONS
+
+  const hardcodedQuestions: Record<DifficultyLevel, MathQuestion[]> = {
 
     Easy: [
+
       {
+        title: 'Basic Addition',
         question: '5 + 3 = ?',
-        options: [6, 8, 10, 12],
-        answer: 8,
+        options: ['6', '8', '10', '12'],
+        answer: '8',
+        points: 10,
       },
+
       {
+        title: 'Subtraction',
         question: '10 - 4 = ?',
-        options: [4, 5, 6, 7],
-        answer: 6,
+        options: ['4', '5', '6', '7'],
+        answer: '6',
+        points: 10,
       },
+
       {
+        title: 'Multiplication',
         question: '2 × 3 = ?',
-        options: [5, 6, 7, 8],
-        answer: 6,
+        options: ['5', '6', '7', '8'],
+        answer: '6',
+        points: 10,
       },
+
       {
+        title: 'Division',
         question: '20 ÷ 4 = ?',
-        options: [4, 5, 6, 8],
-        answer: 5,
+        options: ['4', '5', '6', '8'],
+        answer: '5',
+        points: 10,
       },
+
       {
+        title: 'Addition',
         question: '15 + 5 = ?',
-        options: [18, 20, 22, 25],
-        answer: 20,
+        options: ['18', '20', '22', '25'],
+        answer: '20',
+        points: 10,
       },
+
     ],
+
 
     Medium: [
+
       {
+        title: 'Multiplication',
         question: '25 × 4 = ?',
-        options: [90, 100, 110, 120],
-        answer: 100,
+        options: ['90', '100', '110', '120'],
+        answer: '100',
+        points: 20,
       },
+
       {
+        title: 'Division',
         question: '100 ÷ 5 = ?',
-        options: [10, 15, 20, 25],
-        answer: 20,
+        options: ['10', '15', '20', '25'],
+        answer: '20',
+        points: 20,
       },
+
       {
+        title: 'Mixed Operations',
         question: '(15 + 5) × 2 = ?',
-        options: [30, 35, 40, 45],
-        answer: 40,
+        options: ['30', '35', '40', '45'],
+        answer: '40',
+        points: 20,
       },
+
       {
+        title: 'Subtraction',
         question: '75 - 28 = ?',
-        options: [45, 47, 49, 50],
-        answer: 47,
+        options: ['45', '47', '49', '50'],
+        answer: '47',
+        points: 20,
       },
+
       {
+        title: 'Multiplication',
         question: '12 × 6 = ?',
-        options: [62, 68, 72, 76],
-        answer: 72,
+        options: ['62', '68', '72', '76'],
+        answer: '72',
+        points: 20,
       },
+
     ],
 
+
     Hard: [
+
       {
+        title: 'Advanced Calculation',
         question: '(25 × 4) + 35 = ?',
-        options: [125, 135, 145, 155],
-        answer: 135,
+        options: ['125', '135', '145', '155'],
+        answer: '135',
+        points: 30,
       },
+
       {
+        title: 'Mixed Operations',
         question: '144 ÷ 12 + 18 × 3 = ?',
-        options: [54, 60, 66, 72],
-        answer: 66,
+        options: ['54', '60', '66', '72'],
+        answer: '66',
+        points: 30,
       },
+
       {
+        title: 'Advanced Calculation',
         question: '(50 + 25) × 4 - 60 = ?',
-        options: [220, 230, 240, 250],
-        answer: 240,
+        options: ['220', '230', '240', '250'],
+        answer: '240',
+        points: 30,
       },
+
       {
+        title: 'Division',
         question: '125 × 4 ÷ 5 = ?',
-        options: [80, 90, 100, 110],
-        answer: 100,
+        options: ['80', '90', '100', '110'],
+        answer: '100',
+        points: 30,
       },
+
       {
+        title: 'Mixed Operations',
         question: '250 - (15 × 8) = ?',
-        options: [120, 130, 140, 150],
-        answer: 130,
+        options: ['120', '130', '140', '150'],
+        answer: '130',
+        points: 30,
       },
+
     ],
 
   };
 
-  const currentQuestions =
-    questions[difficulty as keyof typeof questions] || questions.Easy;
 
-  const currentQuestion = currentQuestions[questionNumber - 1];
+  // LOAD FIREBASE QUESTIONS
 
-  const points =
-    difficulty === 'Easy' ? 10 :
-    difficulty === 'Medium' ? 20 : 30;
-
-  // Timer
   useEffect(() => {
 
-    if (gameOver) return;
+    let isMounted = true;
+
+    const loadQuestions = async () => {
+
+      try {
+
+        setLoading(true);
+
+        const data = await getChallengesByType(
+          'Math',
+          difficulty
+        );
+
+        if (isMounted) {
+
+          setFirebaseQuestions(data);
+
+        }
+
+      } catch (error) {
+
+        console.error('Error loading Firebase questions:', error);
+
+        if (isMounted) {
+
+          setFirebaseQuestions([]);
+
+        }
+
+      } finally {
+
+        if (isMounted) {
+
+          setLoading(false);
+
+        }
+
+      }
+
+    };
+
+    loadQuestions();
+
+    return () => {
+
+      isMounted = false;
+
+    };
+
+  }, [difficulty]);
+
+
+  // COMBINE HARDCODED + FIREBASE QUESTIONS
+
+  const localQuestions = hardcodedQuestions[difficulty];
+
+  const firebaseFormattedQuestions: MathQuestion[] =
+    firebaseQuestions.map((challenge) => ({
+
+      title: challenge.title,
+
+      question: challenge.question,
+
+      options: challenge.options.map(String),
+
+      answer: String(challenge.correctAnswer),
+
+      points: challenge.points,
+
+    }));
+
+
+  const allQuestions: MathQuestion[] = [
+
+    ...localQuestions,
+
+    ...firebaseFormattedQuestions,
+
+  ];
+
+
+  const currentQuestion = allQuestions[questionNumber - 1];
+
+
+  // TIMER
+
+  useEffect(() => {
+
+    if (loading || gameOver) return;
 
     if (timeLeft === 0) {
+
       setGameOver(true);
+
       return;
+
     }
 
     const timer = setInterval(() => {
+
       setTimeLeft((previousTime) => previousTime - 1);
+
     }, 1000);
 
     return () => clearInterval(timer);
 
-  }, [timeLeft, gameOver]);
+  }, [timeLeft, gameOver, loading]);
 
-  // Check Answer
-  const handleAnswer = (answer: number) => {
+
+  // CHECK ANSWER
+
+  const handleAnswer = (answer: string) => {
 
     if (selectedAnswer !== null || gameOver) return;
 
     setSelectedAnswer(answer);
 
     if (answer === currentQuestion.answer) {
-      setScore((previousScore) => previousScore + points);
+
+      setScore((previousScore) =>
+        previousScore + currentQuestion.points
+      );
+
     }
+
   };
 
-  // Next Question
+
+  // NEXT QUESTION
+
   const handleNext = () => {
 
-    if (questionNumber < currentQuestions.length) {
+    if (questionNumber < allQuestions.length) {
 
       setQuestionNumber((previous) => previous + 1);
+
       setSelectedAnswer(null);
 
     } else {
@@ -173,41 +354,85 @@ export default function MathChallengeScreen({ route, navigation }: Props) {
       setGameOver(true);
 
     }
+
   };
 
-  // Restart Current Level
+
+  // RESTART CURRENT LEVEL
+
   const handleRestart = () => {
 
     setScore(0);
+
     setTimeLeft(60);
+
     setQuestionNumber(1);
+
     setSelectedAnswer(null);
+
     setGameOver(false);
 
   };
 
-  // Next Level
+
+  // NEXT LEVEL
+
   const handleNextLevel = () => {
 
     const nextDifficulty =
+
       difficulty === 'Easy' ? 'Medium' :
+
       difficulty === 'Medium' ? 'Hard' : null;
+
 
     if (nextDifficulty) {
 
       navigation.replace('MathChallenge', {
+
         difficulty: nextDifficulty,
+
       });
 
     }
+
   };
 
-  // Back to Games
+
+  // BACK TO GAMES
+
   const handleBackToGames = () => {
 
     navigation.replace('Home');
 
   };
+
+
+  // LOADING SCREEN
+
+  if (loading) {
+
+    return (
+
+      <View style={styles.container}>
+
+        <ActivityIndicator
+          size="large"
+          color="#6C3CE9"
+        />
+
+        <Text style={styles.loadingText}>
+          Loading Questions...
+        </Text>
+
+      </View>
+
+    );
+
+  }
+
+
+  // MAIN GAME SCREEN
 
   return (
 
@@ -229,15 +454,21 @@ export default function MathChallengeScreen({ route, navigation }: Props) {
         Score: {score}
       </Text>
 
+
       {!gameOver ? (
 
         <>
 
           <Text style={styles.questionNumber}>
-            Question {questionNumber} / {currentQuestions.length}
+            Question {questionNumber} / {allQuestions.length}
           </Text>
 
+
           <View style={styles.questionCard}>
+
+            <Text style={styles.challengeTitle}>
+              {currentQuestion.title}
+            </Text>
 
             <Text style={styles.question}>
               {currentQuestion.question}
@@ -245,16 +476,25 @@ export default function MathChallengeScreen({ route, navigation }: Props) {
 
           </View>
 
-          {currentQuestion.options.map((option) => (
+
+          {currentQuestion.options.map((option, index) => (
 
             <TouchableOpacity
-              key={option}
+
+              key={index}
+
               style={[
+
                 styles.optionButton,
+
                 selectedAnswer === option && styles.selectedOption,
+
               ]}
+
               onPress={() => handleAnswer(option)}
+
               disabled={selectedAnswer !== null}
+
             >
 
               <Text style={styles.optionText}>
@@ -265,27 +505,40 @@ export default function MathChallengeScreen({ route, navigation }: Props) {
 
           ))}
 
+
           {selectedAnswer !== null && (
 
             <Text style={styles.feedback}>
+
               {selectedAnswer === currentQuestion.answer
+
                 ? 'Correct Answer! 🎉'
+
                 : 'Wrong Answer!'}
+
             </Text>
 
           )}
 
+
           {selectedAnswer !== null && (
 
             <TouchableOpacity
+
               style={styles.nextButton}
+
               onPress={handleNext}
+
             >
 
               <Text style={styles.nextButtonText}>
-                {questionNumber < currentQuestions.length
+
+                {questionNumber < allQuestions.length
+
                   ? 'Next Question →'
+
                   : 'Finish Challenge'}
+
               </Text>
 
             </TouchableOpacity>
@@ -299,28 +552,38 @@ export default function MathChallengeScreen({ route, navigation }: Props) {
         <View style={styles.resultCard}>
 
           <Text style={styles.resultTitle}>
+
             {timeLeft === 0
+
               ? "Time's Up! ⏰"
+
               : difficulty === 'Hard'
+
               ? 'All Levels Completed! 🏆'
+
               : 'Challenge Completed! 🎉'}
+
           </Text>
+
 
           <Text style={styles.finalScore}>
             Your Score: {score}
           </Text>
 
+
           <Text style={styles.difficulty}>
             Difficulty: {difficulty}
           </Text>
 
-          {/* Next Level Button */}
 
           {timeLeft > 0 && difficulty !== 'Hard' && (
 
             <TouchableOpacity
+
               style={styles.nextButton}
+
               onPress={handleNextLevel}
+
             >
 
               <Text style={styles.nextButtonText}>
@@ -331,13 +594,15 @@ export default function MathChallengeScreen({ route, navigation }: Props) {
 
           )}
 
-          {/* Back to Games Button */}
 
           {timeLeft > 0 && difficulty === 'Hard' && (
 
             <TouchableOpacity
+
               style={styles.backButton}
+
               onPress={handleBackToGames}
+
             >
 
               <Text style={styles.backButtonText}>
@@ -348,11 +613,13 @@ export default function MathChallengeScreen({ route, navigation }: Props) {
 
           )}
 
-          {/* Play Again Button */}
 
           <TouchableOpacity
+
             style={styles.restartButton}
+
             onPress={handleRestart}
+
           >
 
             <Text style={styles.restartText}>
@@ -370,6 +637,9 @@ export default function MathChallengeScreen({ route, navigation }: Props) {
   );
 
 }
+
+
+// STYLES
 
 const styles = StyleSheet.create({
 
@@ -424,6 +694,14 @@ const styles = StyleSheet.create({
     padding: 30,
     borderRadius: 20,
     marginBottom: 25,
+  },
+
+  challengeTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#6C3CE9',
+    textAlign: 'center',
+    marginBottom: 12,
   },
 
   question: {
@@ -525,6 +803,13 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+
+  loadingText: {
+    fontSize: 17,
+    color: '#6C3CE9',
+    marginTop: 15,
+    textAlign: 'center',
   },
 
 });

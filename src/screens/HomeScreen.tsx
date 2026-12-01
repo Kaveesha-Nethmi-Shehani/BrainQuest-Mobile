@@ -12,10 +12,23 @@ import {
 import { signOut } from 'firebase/auth';
 import { auth } from '../services/firebaseConfig';
 
-export default function HomeScreen() {
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+type HomeScreenProps = NativeStackScreenProps<
+  {
+    Login: undefined;
+    Register: undefined;
+    Home: undefined;
+    MathChallenge: undefined;
+  },
+  'Home'
+>;
+
+export default function HomeScreen({ navigation }: HomeScreenProps) {
 
   const userName = auth.currentUser?.displayName || 'Brain Explorer';
 
+  // Logout Function
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -25,6 +38,7 @@ export default function HomeScreen() {
     }
   };
 
+  // Coming Soon Challenges
   const handleChallenge = (challenge: string) => {
     Alert.alert(
       `${challenge} Challenge`,
@@ -34,13 +48,16 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-<StatusBar barStyle="dark-content" />
+
+      <StatusBar barStyle="dark-content" />
+
       <ScrollView showsVerticalScrollIndicator={false}>
 
         {/* Header */}
         <View style={styles.header}>
           <View>
             <Text style={styles.welcome}>Hello, {userName} 👋</Text>
+
             <Text style={styles.headerSubtitle}>
               Ready to train your brain?
             </Text>
@@ -54,7 +71,10 @@ export default function HomeScreen() {
         {/* Daily Challenge */}
         <View style={styles.dailyCard}>
           <View style={styles.dailyContent}>
-            <Text style={styles.dailyLabel}>⭐ DAILY CHALLENGE</Text>
+
+            <Text style={styles.dailyLabel}>
+              ⭐ DAILY CHALLENGE
+            </Text>
 
             <Text style={styles.dailyTitle}>
               Challenge Your Mind!
@@ -68,8 +88,11 @@ export default function HomeScreen() {
               style={styles.dailyButton}
               onPress={() => handleChallenge('Daily')}
             >
-              <Text style={styles.dailyButtonText}>Play Now →</Text>
+              <Text style={styles.dailyButtonText}>
+                Play Now →
+              </Text>
             </TouchableOpacity>
+
           </View>
 
           <Text style={styles.dailyEmoji}>🏆</Text>
@@ -77,59 +100,96 @@ export default function HomeScreen() {
 
         {/* Categories */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Brain Training</Text>
+
+          <Text style={styles.sectionTitle}>
+            Brain Training
+          </Text>
+
           <Text style={styles.sectionSubtitle}>
             Choose your favourite challenge
           </Text>
 
           <View style={styles.categoryContainer}>
 
+            {/* Math Challenge */}
             <TouchableOpacity
               style={styles.categoryCard}
-              onPress={() => handleChallenge('Math')}
+              onPress={() => navigation.navigate('MathChallenge')}
             >
-              <View style={[styles.categoryIcon, { backgroundColor: '#E9DDFF' }]}>
+              <View
+                style={[
+                  styles.categoryIcon,
+                  { backgroundColor: '#E9DDFF' },
+                ]}
+              >
                 <Text style={styles.categoryEmoji}>🧮</Text>
               </View>
 
-              <Text style={styles.categoryTitle}>Math Challenge</Text>
+              <Text style={styles.categoryTitle}>
+                Math Challenge
+              </Text>
+
               <Text style={styles.categoryDescription}>
                 Improve your calculation skills
               </Text>
 
-              <Text style={styles.playText}>Play Now →</Text>
+              <Text style={styles.playText}>
+                Play Now →
+              </Text>
             </TouchableOpacity>
 
+            {/* Memory Challenge */}
             <TouchableOpacity
               style={styles.categoryCard}
               onPress={() => handleChallenge('Memory')}
             >
-              <View style={[styles.categoryIcon, { backgroundColor: '#FFF2C9' }]}>
+              <View
+                style={[
+                  styles.categoryIcon,
+                  { backgroundColor: '#FFF2C9' },
+                ]}
+              >
                 <Text style={styles.categoryEmoji}>🧠</Text>
               </View>
 
-              <Text style={styles.categoryTitle}>Memory Challenge</Text>
+              <Text style={styles.categoryTitle}>
+                Memory Challenge
+              </Text>
+
               <Text style={styles.categoryDescription}>
                 Train your memory power
               </Text>
 
-              <Text style={styles.playText}>Play Now →</Text>
+              <Text style={styles.playText}>
+                Play Now →
+              </Text>
             </TouchableOpacity>
 
+            {/* Logic Challenge */}
             <TouchableOpacity
               style={styles.categoryCard}
               onPress={() => handleChallenge('Logic')}
             >
-              <View style={[styles.categoryIcon, { backgroundColor: '#DDF5E9' }]}>
+              <View
+                style={[
+                  styles.categoryIcon,
+                  { backgroundColor: '#DDF5E9' },
+                ]}
+              >
                 <Text style={styles.categoryEmoji}>🧩</Text>
               </View>
 
-              <Text style={styles.categoryTitle}>Logic Challenge</Text>
+              <Text style={styles.categoryTitle}>
+                Logic Challenge
+              </Text>
+
               <Text style={styles.categoryDescription}>
                 Develop your logical thinking
               </Text>
 
-              <Text style={styles.playText}>Play Now →</Text>
+              <Text style={styles.playText}>
+                Play Now →
+              </Text>
             </TouchableOpacity>
 
           </View>
@@ -137,21 +197,31 @@ export default function HomeScreen() {
 
         {/* Progress */}
         <View style={styles.progressCard}>
-          <Text style={styles.progressTitle}>Your Brain Progress 📊</Text>
+
+          <Text style={styles.progressTitle}>
+            Your Brain Progress 📊
+          </Text>
 
           <View style={styles.progressRow}>
-            <Text style={styles.progressLabel}>Challenges Completed</Text>
+            <Text style={styles.progressLabel}>
+              Challenges Completed
+            </Text>
+
             <Text style={styles.progressValue}>0</Text>
           </View>
 
           <View style={styles.progressRow}>
-            <Text style={styles.progressLabel}>Total Score</Text>
+            <Text style={styles.progressLabel}>
+              Total Score
+            </Text>
+
             <Text style={styles.progressValue}>0</Text>
           </View>
 
           <Text style={styles.progressNote}>
             Start playing to track your progress!
           </Text>
+
         </View>
 
         {/* Logout */}
@@ -159,7 +229,9 @@ export default function HomeScreen() {
           style={styles.logoutButton}
           onPress={handleLogout}
         >
-          <Text style={styles.logoutText}>Logout</Text>
+          <Text style={styles.logoutText}>
+            Logout
+          </Text>
         </TouchableOpacity>
 
       </ScrollView>

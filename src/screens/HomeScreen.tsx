@@ -1,4 +1,5 @@
 import React from 'react';
+
 import {
   View,
   Text,
@@ -19,7 +20,8 @@ type HomeScreenProps = NativeStackScreenProps<
     Login: undefined;
     Register: undefined;
     Home: undefined;
-    MathChallenge: undefined;
+    DifficultySelection: undefined;
+    MathChallenge: { difficulty: string };
   },
   'Home'
 >;
@@ -56,7 +58,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.welcome}>Hello, {userName} 👋</Text>
+            <Text style={styles.welcome}>
+              Hello, {userName} 👋
+            </Text>
 
             <Text style={styles.headerSubtitle}>
               Ready to train your brain?
@@ -114,7 +118,7 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             {/* Math Challenge */}
             <TouchableOpacity
               style={styles.categoryCard}
-              onPress={() => navigation.navigate('MathChallenge')}
+              onPress={() => navigation.navigate('DifficultySelection')}
             >
               <View
                 style={[

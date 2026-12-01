@@ -5,10 +5,26 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 
-export default function MathChallengeScreen() {
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+
+type RootStackParamList = {
+  Login: undefined;
+  Register: undefined;
+  Home: undefined;
+  DifficultySelection: undefined;
+  MathChallenge: { difficulty: string };
+};
+
+type Props = NativeStackScreenProps<
+  RootStackParamList,
+  'MathChallenge'
+>;
+
+export default function MathChallengeScreen({ route, navigation }: Props) {
+
+  const difficulty = route.params.difficulty;
 
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
@@ -16,45 +32,103 @@ export default function MathChallengeScreen() {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [gameOver, setGameOver] = useState(false);
 
-  const questions = [
-    {
-      question: '12 + 8 = ?',
-      options: [18, 20, 22, 24],
-      answer: 20,
-    },
-    {
-      question: '15 × 3 = ?',
-      options: [35, 40, 45, 50],
-      answer: 45,
-    },
-    {
-      question: '50 - 17 = ?',
-      options: [30, 33, 35, 37],
-      answer: 33,
-    },
-    {
-      question: '100 - 58 = ?',
-      options: [40, 42, 45, 47],
-      answer: 42,
-    },
-    {
-      question: '65- 12 = ?',
-      options: [53, 55, 20, 37],
-      answer: 53,
-    },
-     {
-      question: '100 * 12 = ?',
-      options: [1200, 1250, 1300, 1350],
-      answer: 1200,
-    },
-    {
-      question: '50 / 8= ?',
-      options: [6.25, 6.5, 6.75, 7],
-      answer: 6.25,
-    },
-  ];
+  // Questions based on difficulty
+  const questions = {
 
-  const currentQuestion = questions[questionNumber - 1];
+    Easy: [
+      {
+        question: '5 + 3 = ?',
+        options: [6, 8, 10, 12],
+        answer: 8,
+      },
+      {
+        question: '10 - 4 = ?',
+        options: [4, 5, 6, 7],
+        answer: 6,
+      },
+      {
+        question: '2 × 3 = ?',
+        options: [5, 6, 7, 8],
+        answer: 6,
+      },
+      {
+        question: '20 ÷ 4 = ?',
+        options: [4, 5, 6, 8],
+        answer: 5,
+      },
+      {
+        question: '15 + 5 = ?',
+        options: [18, 20, 22, 25],
+        answer: 20,
+      },
+    ],
+
+    Medium: [
+      {
+        question: '25 × 4 = ?',
+        options: [90, 100, 110, 120],
+        answer: 100,
+      },
+      {
+        question: '100 ÷ 5 = ?',
+        options: [10, 15, 20, 25],
+        answer: 20,
+      },
+      {
+        question: '(15 + 5) × 2 = ?',
+        options: [30, 35, 40, 45],
+        answer: 40,
+      },
+      {
+        question: '75 - 28 = ?',
+        options: [45, 47, 49, 50],
+        answer: 47,
+      },
+      {
+        question: '12 × 6 = ?',
+        options: [62, 68, 72, 76],
+        answer: 72,
+      },
+    ],
+
+    Hard: [
+      {
+        question: '(25 × 4) + 35 = ?',
+        options: [125, 135, 145, 155],
+        answer: 135,
+      },
+      {
+        question: '144 ÷ 12 + 18 × 3 = ?',
+        options: [54, 60, 66, 72],
+        answer: 66,
+      },
+      {
+        question: '(50 + 25) × 4 - 60 = ?',
+        options: [220, 230, 240, 250],
+        answer: 240,
+      },
+      {
+        question: '125 × 4 ÷ 5 = ?',
+        options: [80, 90, 100, 110],
+        answer: 100,
+      },
+      {
+        question: '250 - (15 × 8) = ?',
+        options: [120, 130, 140, 150],
+        answer: 130,
+      },
+    ],
+
+  };
+
+  const currentQuestions =
+    questions[difficulty as keyof typeof questions] || questions.Easy;
+
+  const currentQuestion = currentQuestions[questionNumber - 1];
+
+  const points =
+    difficulty === 'Easy' ? 10 :
+    difficulty === 'Medium' ? 20 : 30;
 
   // Timer
   useEffect(() => {
@@ -82,17 +156,16 @@ export default function MathChallengeScreen() {
     setSelectedAnswer(answer);
 
     if (answer === currentQuestion.answer) {
-      setScore((previousScore) => previousScore + 10);
+      setScore((previousScore) => previousScore + points);
     }
   };
 
   // Next Question
   const handleNext = () => {
 
-    if (questionNumber < questions.length) {
+    if (questionNumber < currentQuestions.length) {
 
       setQuestionNumber((previous) => previous + 1);
-
       setSelectedAnswer(null);
 
     } else {
@@ -102,7 +175,7 @@ export default function MathChallengeScreen() {
     }
   };
 
-  // Restart Game
+  // Restart Current Level
   const handleRestart = () => {
 
     setScore(0);
@@ -113,11 +186,39 @@ export default function MathChallengeScreen() {
 
   };
 
+  // Next Level
+  const handleNextLevel = () => {
+
+    const nextDifficulty =
+      difficulty === 'Easy' ? 'Medium' :
+      difficulty === 'Medium' ? 'Hard' : null;
+
+    if (nextDifficulty) {
+
+      navigation.replace('MathChallenge', {
+        difficulty: nextDifficulty,
+      });
+
+    }
+  };
+
+  // Back to Games
+  const handleBackToGames = () => {
+
+    navigation.replace('Home');
+
+  };
+
   return (
+
     <View style={styles.container}>
 
       <Text style={styles.title}>
         Math Challenge 🧮
+      </Text>
+
+      <Text style={styles.difficulty}>
+        Level: {difficulty}
       </Text>
 
       <Text style={styles.timer}>
@@ -133,7 +234,7 @@ export default function MathChallengeScreen() {
         <>
 
           <Text style={styles.questionNumber}>
-            Question {questionNumber} / {questions.length}
+            Question {questionNumber} / {currentQuestions.length}
           </Text>
 
           <View style={styles.questionCard}>
@@ -182,7 +283,7 @@ export default function MathChallengeScreen() {
             >
 
               <Text style={styles.nextButtonText}>
-                {questionNumber < questions.length
+                {questionNumber < currentQuestions.length
                   ? 'Next Question →'
                   : 'Finish Challenge'}
               </Text>
@@ -198,12 +299,56 @@ export default function MathChallengeScreen() {
         <View style={styles.resultCard}>
 
           <Text style={styles.resultTitle}>
-            Challenge Completed! 🏆
+            {timeLeft === 0
+              ? "Time's Up! ⏰"
+              : difficulty === 'Hard'
+              ? 'All Levels Completed! 🏆'
+              : 'Challenge Completed! 🎉'}
           </Text>
 
           <Text style={styles.finalScore}>
             Your Score: {score}
           </Text>
+
+          <Text style={styles.difficulty}>
+            Difficulty: {difficulty}
+          </Text>
+
+          {/* Next Level Button */}
+
+          {timeLeft > 0 && difficulty !== 'Hard' && (
+
+            <TouchableOpacity
+              style={styles.nextButton}
+              onPress={handleNextLevel}
+            >
+
+              <Text style={styles.nextButtonText}>
+                Next Level →
+              </Text>
+
+            </TouchableOpacity>
+
+          )}
+
+          {/* Back to Games Button */}
+
+          {timeLeft > 0 && difficulty === 'Hard' && (
+
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={handleBackToGames}
+            >
+
+              <Text style={styles.backButtonText}>
+                🏠 Back to Games
+              </Text>
+
+            </TouchableOpacity>
+
+          )}
+
+          {/* Play Again Button */}
 
           <TouchableOpacity
             style={styles.restartButton}
@@ -221,7 +366,9 @@ export default function MathChallengeScreen() {
       )}
 
     </View>
+
   );
+
 }
 
 const styles = StyleSheet.create({
@@ -238,7 +385,15 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#32146D',
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: 12,
+  },
+
+  difficulty: {
+    fontSize: 17,
+    fontWeight: 'bold',
+    color: '#6C3CE9',
+    textAlign: 'center',
+    marginBottom: 12,
   },
 
   timer: {
@@ -272,7 +427,7 @@ const styles = StyleSheet.create({
   },
 
   question: {
-    fontSize: 30,
+    fontSize: 27,
     fontWeight: 'bold',
     color: '#32146D',
     textAlign: 'center',
@@ -312,6 +467,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     marginTop: 10,
+    marginBottom: 12,
   },
 
   nextButtonText: {
@@ -341,12 +497,28 @@ const styles = StyleSheet.create({
     marginVertical: 20,
   },
 
+  backButton: {
+    backgroundColor: '#FFD666',
+    padding: 15,
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+
+  backButtonText: {
+    color: '#32146D',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
   restartButton: {
     backgroundColor: '#6C3CE9',
     padding: 15,
     borderRadius: 12,
     width: '100%',
     alignItems: 'center',
+    marginTop: 10,
   },
 
   restartText: {

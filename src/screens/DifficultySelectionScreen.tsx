@@ -11,7 +11,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 type RootStackParamList = {
   DifficultySelection: {
-    game: 'Math' | 'Memory';
+    game: 'Math' | 'Memory' | 'Logic';
   };
 
   MathChallenge: {
@@ -19,6 +19,10 @@ type RootStackParamList = {
   };
 
   MemoryChallenge: {
+    difficulty: string;
+  };
+
+  LogicChallenge: {
     difficulty: string;
   };
 };
@@ -48,6 +52,12 @@ export default function DifficultySelectionScreen({
     } else if (selectedGame === 'Memory') {
 
       navigation.navigate('MemoryChallenge', {
+        difficulty: level,
+      });
+
+    } else if (selectedGame === 'Logic') {
+
+      navigation.navigate('LogicChallenge', {
         difficulty: level,
       });
 

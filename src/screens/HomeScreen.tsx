@@ -21,7 +21,7 @@ type HomeScreenProps = NativeStackScreenProps<
     Register: undefined;
     Home: undefined;
     DifficultySelection: {
-      game: 'Math' | 'Memory';
+      game: 'Math' | 'Memory' | 'Logic';
     };
     MathChallenge: { difficulty: string };
     MemoryChallenge: { difficulty: string };
@@ -184,7 +184,11 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             {/* Logic Challenge */}
             <TouchableOpacity
               style={styles.categoryCard}
-              onPress={() => handleChallenge('Logic')}
+             onPress={() =>
+  navigation.navigate('DifficultySelection', {
+    game: 'Logic',
+  })
+}
             >
               <View
                 style={[

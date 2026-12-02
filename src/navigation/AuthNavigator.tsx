@@ -6,6 +6,7 @@ import RegisterScreen from '../screens/RegisterScreen';
 import HomeScreen from '../screens/HomeScreen';
 import MathChallengeScreen from '../screens/MathChallengeScreen';
 import MemoryChallengeScreen from '../screens/MemoryChallengeScreen';
+import LogicChallengeScreen from '../screens/LogicChallengeScreen';
 import DifficultySelectionScreen from '../screens/DifficultySelectionScreen';
 import ChallengeManagementScreen from '../screens/ChallengeManagementScreen';
 
@@ -13,15 +14,20 @@ type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
   Home: undefined;
+
   DifficultySelection: {
-  game: 'Math' | 'Memory';
-};
+    game: 'Math' | 'Memory' | 'Logic';
+  };
 
   MathChallenge: {
     difficulty: string;
   };
 
   MemoryChallenge: {
+    difficulty: string;
+  };
+
+  LogicChallenge: {
     difficulty: string;
   };
 
@@ -75,6 +81,11 @@ export default function AuthNavigator({
       <Stack.Screen
         name="MemoryChallenge"
         component={MemoryChallengeScreen}
+      />
+
+      <Stack.Screen
+        name="LogicChallenge"
+        component={LogicChallengeScreen}
       />
 
       <Stack.Screen

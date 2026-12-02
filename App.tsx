@@ -4,11 +4,14 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
+
 import { NavigationContainer } from '@react-navigation/native';
+import { Provider } from 'react-redux';
 import { onAuthStateChanged, User } from 'firebase/auth';
 
 import AuthNavigator from './src/navigation/AuthNavigator';
 import { auth } from './src/services/firebaseConfig';
+import { store } from './src/redux/store';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -32,12 +35,14 @@ export default function App() {
   }
 
   return (
-    <NavigationContainer>
-      <AuthNavigator
-        key={user ? 'Home' : 'Login'}
-        initialRouteName={user ? 'Home' : 'Login'}
-      />
-    </NavigationContainer>
+    <Provider store={store}>
+      <NavigationContainer>
+        <AuthNavigator
+          key={user ? 'Home' : 'Login'}
+          initialRouteName={user ? 'Home' : 'Login'}
+        />
+      </NavigationContainer>
+    </Provider>
   );
 }
 

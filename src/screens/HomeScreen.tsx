@@ -20,8 +20,11 @@ type HomeScreenProps = NativeStackScreenProps<
     Login: undefined;
     Register: undefined;
     Home: undefined;
-    DifficultySelection: undefined;
+    DifficultySelection: {
+      game: 'Math' | 'Memory';
+    };
     MathChallenge: { difficulty: string };
+    MemoryChallenge: { difficulty: string };
     ChallengeManagement: undefined;
   },
   'Home'
@@ -119,7 +122,11 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             {/* Math Challenge */}
             <TouchableOpacity
               style={styles.categoryCard}
-              onPress={() => navigation.navigate('DifficultySelection')}
+              onPress={() =>
+                navigation.navigate('DifficultySelection', {
+                  game: 'Math',
+                })
+              }
             >
               <View
                 style={[
@@ -146,7 +153,11 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
             {/* Memory Challenge */}
             <TouchableOpacity
               style={styles.categoryCard}
-              onPress={() => handleChallenge('Memory')}
+              onPress={() =>
+                navigation.navigate('DifficultySelection', {
+                  game: 'Memory',
+                })
+              }
             >
               <View
                 style={[

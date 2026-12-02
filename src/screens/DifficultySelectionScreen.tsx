@@ -1,4 +1,5 @@
 import React from 'react';
+
 import {
   View,
   Text,
@@ -6,49 +7,130 @@ import {
   TouchableOpacity,
 } from 'react-native';
 
-export default function DifficultySelectionScreen({ navigation }: any) {
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+type RootStackParamList = {
+  DifficultySelection: {
+    game: 'Math' | 'Memory';
+  };
+
+  MathChallenge: {
+    difficulty: string;
+  };
+
+  MemoryChallenge: {
+    difficulty: string;
+  };
+};
+
+type Props = NativeStackScreenProps<
+  RootStackParamList,
+  'DifficultySelection'
+>;
+
+export default function DifficultySelectionScreen({
+  route,
+  navigation,
+}: Props) {
+
+  // Get selected game from Home Screen
+  const selectedGame = route.params.game;
+
+  // Select Difficulty
   const selectDifficulty = (level: string) => {
-    navigation.navigate('MathChallenge', {
-      difficulty: level,
-    });
+
+    if (selectedGame === 'Math') {
+
+      navigation.navigate('MathChallenge', {
+        difficulty: level,
+      });
+
+    } else if (selectedGame === 'Memory') {
+
+      navigation.navigate('MemoryChallenge', {
+        difficulty: level,
+      });
+
+    }
+
   };
 
   return (
+
     <View style={styles.container}>
 
-      <Text style={styles.title}>Choose Your Level 🎯</Text>
-
-      <Text style={styles.subtitle}>
-        Select your difficulty level
+      <Text style={styles.title}>
+        Choose Your Level 🎯
       </Text>
 
+      <Text style={styles.subtitle}>
+        {selectedGame} Challenge
+      </Text>
+
+      {/* Easy */}
       <TouchableOpacity
         style={styles.easyButton}
         onPress={() => selectDifficulty('Easy')}
       >
-        <Text style={styles.buttonTitle}>Easy 🟢</Text>
-        <Text style={styles.description}>Simple Questions</Text>
+
+        <Text style={styles.buttonTitle}>
+          Easy 🟢
+        </Text>
+
+        <Text style={styles.description}>
+          Simple Questions
+        </Text>
+
       </TouchableOpacity>
 
+      {/* Medium */}
       <TouchableOpacity
         style={styles.mediumButton}
         onPress={() => selectDifficulty('Medium')}
       >
-        <Text style={styles.buttonTitle}>Medium 🟡</Text>
-        <Text style={styles.description}>Moderate Questions</Text>
+
+        <Text style={styles.buttonTitle}>
+          Medium 🟡
+        </Text>
+
+        <Text style={styles.description}>
+          Moderate Questions
+        </Text>
+
       </TouchableOpacity>
 
+      {/* Hard */}
       <TouchableOpacity
         style={styles.hardButton}
         onPress={() => selectDifficulty('Hard')}
       >
-        <Text style={styles.buttonTitle}>Hard 🔴</Text>
-        <Text style={styles.description}>Difficult Questions</Text>
+
+        <Text style={styles.buttonTitle}>
+          Hard 🔴
+        </Text>
+
+        <Text style={styles.description}>
+          Difficult Questions
+        </Text>
+
+      </TouchableOpacity>
+
+      {/* Back Button */}
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={() => navigation.goBack()}
+      >
+
+        <Text style={styles.backText}>
+          ← Back to Home
+        </Text>
+
       </TouchableOpacity>
 
     </View>
+
   );
+
 }
 
 const styles = StyleSheet.create({
@@ -108,6 +190,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#5B5070',
     marginTop: 5,
+  },
+
+  backButton: {
+    marginTop: 25,
+    padding: 12,
+    alignItems: 'center',
+  },
+
+  backText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#6C3CE9',
   },
 
 });

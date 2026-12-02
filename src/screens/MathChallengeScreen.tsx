@@ -10,6 +10,14 @@ import {
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState, AppDispatch } from '../redux/store';
+
+import {
+  addScore,
+  resetScore,
+} from '../redux/gameSlice';
+
 import { getChallengesByType } from '../services/challengeService';
 
 import type {
@@ -31,9 +39,6 @@ type Props = NativeStackScreenProps<
   'MathChallenge'
 >;
 
-
-// Hardcoded Question Type
-
 type MathQuestion = {
   title: string;
   question: string;
@@ -50,12 +55,16 @@ export default function MathChallengeScreen({
 
   const difficulty = route.params.difficulty as DifficultyLevel;
 
+  // REDUX
+  const dispatch = useDispatch<AppDispatch>();
+
+  const score = useSelector(
+    (state: RootState) => state.game.score
+  );
 
   const [firebaseQuestions, setFirebaseQuestions] = useState<BrainChallenge[]>([]);
 
   const [loading, setLoading] = useState(true);
-
-  const [score, setScore] = useState(0);
 
   const [timeLeft, setTimeLeft] = useState(60);
 
@@ -66,12 +75,20 @@ export default function MathChallengeScreen({
   const [gameOver, setGameOver] = useState(false);
 
 
+  // RESET SCORE WHEN LEVEL CHANGES
+
+  useEffect(() => {
+
+    dispatch(resetScore());
+
+  }, [difficulty, dispatch]);
+
+
   // HARDCODED QUESTIONS
 
   const hardcodedQuestions: Record<DifficultyLevel, MathQuestion[]> = {
 
     Easy: [
-
       {
         title: 'Basic Addition',
         question: '5 + 3 = ?',
@@ -79,7 +96,6 @@ export default function MathChallengeScreen({
         answer: '8',
         points: 10,
       },
-
       {
         title: 'Subtraction',
         question: '10 - 4 = ?',
@@ -87,7 +103,6 @@ export default function MathChallengeScreen({
         answer: '6',
         points: 10,
       },
-
       {
         title: 'Multiplication',
         question: '2 × 3 = ?',
@@ -95,7 +110,6 @@ export default function MathChallengeScreen({
         answer: '6',
         points: 10,
       },
-
       {
         title: 'Division',
         question: '20 ÷ 4 = ?',
@@ -103,7 +117,6 @@ export default function MathChallengeScreen({
         answer: '5',
         points: 10,
       },
-
       {
         title: 'Addition',
         question: '15 + 5 = ?',
@@ -111,12 +124,9 @@ export default function MathChallengeScreen({
         answer: '20',
         points: 10,
       },
-
     ],
 
-
     Medium: [
-
       {
         title: 'Multiplication',
         question: '25 × 4 = ?',
@@ -124,7 +134,6 @@ export default function MathChallengeScreen({
         answer: '100',
         points: 20,
       },
-
       {
         title: 'Division',
         question: '100 ÷ 5 = ?',
@@ -132,7 +141,6 @@ export default function MathChallengeScreen({
         answer: '20',
         points: 20,
       },
-
       {
         title: 'Mixed Operations',
         question: '(15 + 5) × 2 = ?',
@@ -140,7 +148,6 @@ export default function MathChallengeScreen({
         answer: '40',
         points: 20,
       },
-
       {
         title: 'Subtraction',
         question: '75 - 28 = ?',
@@ -148,7 +155,6 @@ export default function MathChallengeScreen({
         answer: '47',
         points: 20,
       },
-
       {
         title: 'Multiplication',
         question: '12 × 6 = ?',
@@ -156,12 +162,9 @@ export default function MathChallengeScreen({
         answer: '72',
         points: 20,
       },
-
     ],
 
-
     Hard: [
-
       {
         title: 'Advanced Calculation',
         question: '(25 × 4) + 35 = ?',
@@ -169,7 +172,6 @@ export default function MathChallengeScreen({
         answer: '135',
         points: 30,
       },
-
       {
         title: 'Mixed Operations',
         question: '144 ÷ 12 + 18 × 3 = ?',
@@ -177,7 +179,6 @@ export default function MathChallengeScreen({
         answer: '66',
         points: 30,
       },
-
       {
         title: 'Advanced Calculation',
         question: '(50 + 25) × 4 - 60 = ?',
@@ -185,7 +186,6 @@ export default function MathChallengeScreen({
         answer: '240',
         points: 30,
       },
-
       {
         title: 'Division',
         question: '125 × 4 ÷ 5 = ?',
@@ -193,7 +193,6 @@ export default function MathChallengeScreen({
         answer: '100',
         points: 30,
       },
-
       {
         title: 'Mixed Operations',
         question: '250 - (15 × 8) = ?',
@@ -201,7 +200,6 @@ export default function MathChallengeScreen({
         answer: '130',
         points: 30,
       },
-
     ],
 
   };
@@ -225,9 +223,7 @@ export default function MathChallengeScreen({
         );
 
         if (isMounted) {
-
           setFirebaseQuestions(data);
-
         }
 
       } catch (error) {
@@ -235,17 +231,13 @@ export default function MathChallengeScreen({
         console.error('Error loading Firebase questions:', error);
 
         if (isMounted) {
-
           setFirebaseQuestions([]);
-
         }
 
       } finally {
 
         if (isMounted) {
-
           setLoading(false);
-
         }
 
       }
@@ -255,42 +247,29 @@ export default function MathChallengeScreen({
     loadQuestions();
 
     return () => {
-
       isMounted = false;
-
     };
 
   }, [difficulty]);
 
 
-  // COMBINE HARDCODED + FIREBASE QUESTIONS
+  // COMBINE QUESTIONS
 
   const localQuestions = hardcodedQuestions[difficulty];
 
   const firebaseFormattedQuestions: MathQuestion[] =
     firebaseQuestions.map((challenge) => ({
-
       title: challenge.title,
-
       question: challenge.question,
-
       options: challenge.options.map(String),
-
       answer: String(challenge.correctAnswer),
-
       points: challenge.points,
-
     }));
 
-
   const allQuestions: MathQuestion[] = [
-
     ...localQuestions,
-
     ...firebaseFormattedQuestions,
-
   ];
-
 
   const currentQuestion = allQuestions[questionNumber - 1];
 
@@ -302,17 +281,12 @@ export default function MathChallengeScreen({
     if (loading || gameOver) return;
 
     if (timeLeft === 0) {
-
       setGameOver(true);
-
       return;
-
     }
 
     const timer = setInterval(() => {
-
       setTimeLeft((previousTime) => previousTime - 1);
-
     }, 1000);
 
     return () => clearInterval(timer);
@@ -320,7 +294,7 @@ export default function MathChallengeScreen({
   }, [timeLeft, gameOver, loading]);
 
 
-  // CHECK ANSWER
+  // CHECK ANSWER USING REDUX
 
   const handleAnswer = (answer: string) => {
 
@@ -330,9 +304,7 @@ export default function MathChallengeScreen({
 
     if (answer === currentQuestion.answer) {
 
-      setScore((previousScore) =>
-        previousScore + currentQuestion.points
-      );
+      dispatch(addScore(currentQuestion.points));
 
     }
 
@@ -362,7 +334,7 @@ export default function MathChallengeScreen({
 
   const handleRestart = () => {
 
-    setScore(0);
+    dispatch(resetScore());
 
     setTimeLeft(60);
 
@@ -385,13 +357,10 @@ export default function MathChallengeScreen({
 
       difficulty === 'Medium' ? 'Hard' : null;
 
-
     if (nextDifficulty) {
 
       navigation.replace('MathChallenge', {
-
         difficulty: nextDifficulty,
-
       });
 
     }
@@ -579,11 +548,8 @@ export default function MathChallengeScreen({
           {timeLeft > 0 && difficulty !== 'Hard' && (
 
             <TouchableOpacity
-
               style={styles.nextButton}
-
               onPress={handleNextLevel}
-
             >
 
               <Text style={styles.nextButtonText}>
@@ -598,11 +564,8 @@ export default function MathChallengeScreen({
           {timeLeft > 0 && difficulty === 'Hard' && (
 
             <TouchableOpacity
-
               style={styles.backButton}
-
               onPress={handleBackToGames}
-
             >
 
               <Text style={styles.backButtonText}>
@@ -615,11 +578,8 @@ export default function MathChallengeScreen({
 
 
           <TouchableOpacity
-
             style={styles.restartButton}
-
             onPress={handleRestart}
-
           >
 
             <Text style={styles.restartText}>

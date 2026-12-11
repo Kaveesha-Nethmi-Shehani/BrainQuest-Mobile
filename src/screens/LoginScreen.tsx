@@ -30,11 +30,8 @@ export default function LoginScreen() {
 
     try {
       setLoading(true);
-
       await loginUser(email.trim(), password);
-
       Alert.alert('Login Successful!', 'Welcome to BrainQuest!');
-
       navigation.replace('Home');
 
     } catch (error: any) {
@@ -59,6 +56,7 @@ export default function LoginScreen() {
     }
   };
 
+  // Use the JSX
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>

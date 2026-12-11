@@ -35,12 +35,11 @@ export default function ChallengeManagementScreen() {
 
   const [type, setType] = useState<ChallengeType>('Math');
 
-  const [difficulty, setDifficulty] =
-    useState<DifficultyLevel>('Easy');
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>('Easy');
 
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  // READ - Load all challenges
+  // read challenges
   const loadChallenges = async () => {
     try {
       const data = await getAllChallenges();
@@ -66,7 +65,7 @@ export default function ChallengeManagementScreen() {
     setEditingId(null);
   };
 
-  // CREATE / UPDATE
+  // Create / Update
   const handleSaveChallenge = async () => {
 
     if (
@@ -107,10 +106,7 @@ export default function ChallengeManagementScreen() {
     }
 
     if (!challengeData.options.includes(challengeData.correctAnswer)) {
-      Alert.alert(
-        'Validation',
-        'Correct answer must match one of the options.'
-      );
+      Alert.alert('Validation','Correct answer must match one of the options.');
       return;
     }
 
@@ -118,16 +114,14 @@ export default function ChallengeManagementScreen() {
 
       if (editingId) {
 
-        // UPDATE
+        // Update
         await updateChallenge(editingId, challengeData);
-
         Alert.alert('Success', 'Challenge updated successfully!');
 
       } else {
 
-        // CREATE
+        // Create
         await addChallenge(challengeData);
-
         Alert.alert('Success', 'New challenge added successfully!');
       }
 
@@ -139,7 +133,7 @@ export default function ChallengeManagementScreen() {
     }
   };
 
-  // EDIT - Load selected challenge into form
+  // Edit Challenge
   const handleEdit = (challenge: BrainChallenge) => {
 
     setEditingId(challenge.id || null);
@@ -154,7 +148,7 @@ export default function ChallengeManagementScreen() {
     setDifficulty(challenge.difficulty);
   };
 
-  // DELETE
+  // Delete Challenge
   const handleDelete = (id: string) => {
 
     Alert.alert(
@@ -189,7 +183,7 @@ export default function ChallengeManagementScreen() {
     );
   };
 
-  // Reusable selection buttons
+  
   const renderSelection = (
     values: string[],
     selectedValue: string,
@@ -228,7 +222,7 @@ export default function ChallengeManagementScreen() {
   };
 
   return (
-
+ // Use the JSX
     <ScrollView style={styles.container}>
 
       <Text style={styles.heading}>
@@ -239,7 +233,9 @@ export default function ChallengeManagementScreen() {
         Manage Math, Memory and Logic Challenges
       </Text>
 
-      {/* FORM */}
+      {
+
+      }
 
       <View style={styles.formCard}>
 

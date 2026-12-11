@@ -37,7 +37,7 @@ export default function DifficultySelectionScreen({
   navigation,
 }: Props) {
 
-  // Get selected game from Home Screen
+  // selected game  Home Screen
   const selectedGame = route.params.game;
 
   // Select Difficulty
@@ -64,7 +64,7 @@ export default function DifficultySelectionScreen({
     }
 
   };
-
+// JSX
   return (
 
     <View style={styles.container}>
@@ -77,7 +77,9 @@ export default function DifficultySelectionScreen({
         {selectedGame} Challenge
       </Text>
 
-      {/* Easy */}
+      {
+      /* Easy */
+      }
       <TouchableOpacity
         style={styles.easyButton}
         onPress={() => selectDifficulty('Easy')}
@@ -93,7 +95,9 @@ export default function DifficultySelectionScreen({
 
       </TouchableOpacity>
 
-      {/* Medium */}
+      {
+      /* Medium */
+      }
       <TouchableOpacity
         style={styles.mediumButton}
         onPress={() => selectDifficulty('Medium')}
@@ -109,7 +113,9 @@ export default function DifficultySelectionScreen({
 
       </TouchableOpacity>
 
-      {/* Hard */}
+      {
+      /* Hard */
+      }
       <TouchableOpacity
         style={styles.hardButton}
         onPress={() => selectDifficulty('Hard')}
@@ -125,7 +131,9 @@ export default function DifficultySelectionScreen({
 
       </TouchableOpacity>
 
-      {/* Back Button */}
+      {
+      /* Back Button */
+      }
       <TouchableOpacity
         style={styles.backButton}
         onPress={() => navigation.goBack()}
@@ -143,6 +151,7 @@ export default function DifficultySelectionScreen({
 
 }
 
+// Styles
 const styles = StyleSheet.create({
 
   container: {

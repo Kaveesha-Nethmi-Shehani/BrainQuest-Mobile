@@ -84,6 +84,7 @@ export default function RegisterScreen() {
     }
   };
 
+  // Use the JSX
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>

@@ -55,36 +55,28 @@ export default function MathChallengeScreen({
 
   const difficulty = route.params.difficulty as DifficultyLevel;
 
-  // REDUX
+  // Redux
   const dispatch = useDispatch<AppDispatch>();
 
-  const score = useSelector(
-    (state: RootState) => state.game.score
-  );
+  const score = useSelector((state: RootState) => state.game.score);
 
   const [firebaseQuestions, setFirebaseQuestions] = useState<BrainChallenge[]>([]);
-
   const [loading, setLoading] = useState(true);
-
   const [timeLeft, setTimeLeft] = useState(60);
-
   const [questionNumber, setQuestionNumber] = useState(1);
-
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-
   const [gameOver, setGameOver] = useState(false);
 
 
-  // RESET SCORE WHEN LEVEL CHANGES
+  // Score Change
 
   useEffect(() => {
-
     dispatch(resetScore());
+  },
+  [difficulty, dispatch]);
 
-  }, [difficulty, dispatch]);
 
-
-  // HARDCODED QUESTIONS
+  // Hardcoded Questions
 
   const hardcodedQuestions: Record<DifficultyLevel, MathQuestion[]> = {
 
@@ -205,18 +197,13 @@ export default function MathChallengeScreen({
   };
 
 
-  // LOAD FIREBASE QUESTIONS
+  // Load Firebase Questions
 
   useEffect(() => {
-
     let isMounted = true;
-
     const loadQuestions = async () => {
-
       try {
-
         setLoading(true);
-
         const data = await getChallengesByType(
           'Math',
           difficulty
@@ -227,9 +214,7 @@ export default function MathChallengeScreen({
         }
 
       } catch (error) {
-
         console.error('Error loading Firebase questions:', error);
-
         if (isMounted) {
           setFirebaseQuestions([]);
         }
@@ -253,7 +238,7 @@ export default function MathChallengeScreen({
   }, [difficulty]);
 
 
-  // COMBINE QUESTIONS
+  // Combine Questions
 
   const localQuestions = hardcodedQuestions[difficulty];
 
@@ -274,7 +259,7 @@ export default function MathChallengeScreen({
   const currentQuestion = allQuestions[questionNumber - 1];
 
 
-  // TIMER
+  // Timer
 
   useEffect(() => {
 
@@ -290,77 +275,55 @@ export default function MathChallengeScreen({
     }, 1000);
 
     return () => clearInterval(timer);
+  }, 
+  [timeLeft, gameOver, loading]);
 
-  }, [timeLeft, gameOver, loading]);
 
-
-  // CHECK ANSWER USING REDUX
+  // Check Answer
 
   const handleAnswer = (answer: string) => {
-
-    if (selectedAnswer !== null || gameOver) return;
-
-    setSelectedAnswer(answer);
-
-    if (answer === currentQuestion.answer) {
-
+      if (selectedAnswer !== null || gameOver) return;
+      setSelectedAnswer(answer);
+      if(answer === currentQuestion.answer) {
       dispatch(addScore(currentQuestion.points));
-
     }
-
   };
 
 
-  // NEXT QUESTION
+  // Next Questions
 
   const handleNext = () => {
-
     if (questionNumber < allQuestions.length) {
-
-      setQuestionNumber((previous) => previous + 1);
-
-      setSelectedAnswer(null);
-
+    setQuestionNumber((previous) => previous + 1);
+    setSelectedAnswer(null);
     } else {
-
       setGameOver(true);
-
     }
 
   };
 
 
-  // RESTART CURRENT LEVEL
+  // Reset Current Level
 
   const handleRestart = () => {
-
     dispatch(resetScore());
-
     setTimeLeft(60);
-
     setQuestionNumber(1);
-
     setSelectedAnswer(null);
-
     setGameOver(false);
 
   };
 
 
-  // NEXT LEVEL
+  // Next Level
 
   const handleNextLevel = () => {
-
     const nextDifficulty =
-
-      difficulty === 'Easy' ? 'Medium' :
-
-      difficulty === 'Medium' ? 'Hard' : null;
-
+    difficulty === 'Easy' ? 'Medium' :
+    difficulty === 'Medium' ? 'Hard' : null;
     if (nextDifficulty) {
-
-      navigation.replace('MathChallenge', {
-        difficulty: nextDifficulty,
+    navigation.replace('MathChallenge', {
+      difficulty: nextDifficulty,
       });
 
     }
@@ -368,16 +331,15 @@ export default function MathChallengeScreen({
   };
 
 
-  // BACK TO GAMES
+  // Back to Games
 
   const handleBackToGames = () => {
-
     navigation.replace('Home');
 
   };
 
 
-  // LOADING SCREEN
+  // Loading Screen
 
   if (loading) {
 
@@ -401,7 +363,7 @@ export default function MathChallengeScreen({
   }
 
 
-  // MAIN GAME SCREEN
+  // Main Screen
 
   return (
 

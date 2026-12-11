@@ -60,37 +60,29 @@ export default function LogicChallengeScreen({
 
   const difficulty = route.params.difficulty as DifficultyLevel;
 
-  // REDUX
+  // Redux
   const dispatch = useDispatch<AppDispatch>();
-
-  const score = useSelector(
-    (state: RootState) => state.game.score
+  const score = useSelector((state: RootState) => state.game.score
   );
 
 
-  // STATES
+  // Status
   const [firebaseQuestions, setFirebaseQuestions] = useState<BrainChallenge[]>([]);
-
   const [loading, setLoading] = useState(true);
-
   const [timeLeft, setTimeLeft] = useState(60);
-
   const [questionNumber, setQuestionNumber] = useState(1);
-
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-
   const [gameOver, setGameOver] = useState(false);
 
 
-  // RESET SCORE
+  // Reset Score
   useEffect(() => {
-
     dispatch(resetScore());
+  }, 
+    [difficulty, dispatch]);
 
-  }, [difficulty, dispatch]);
 
-
-  // HARDCODED LOGIC QUESTIONS
+  // Hardcoded Questions
   const hardcodedQuestions: Record<DifficultyLevel, LogicQuestion[]> = {
 
     Easy: [
@@ -173,17 +165,12 @@ export default function LogicChallengeScreen({
   };
 
 
-  // LOAD FIREBASE QUESTIONS
+  // Load Firebase Questions
   useEffect(() => {
-
     let isMounted = true;
-
     const loadQuestions = async () => {
-
       try {
-
         setLoading(true);
-
         const data = await getChallengesByType(
           'Logic',
           difficulty
@@ -192,17 +179,13 @@ export default function LogicChallengeScreen({
         if (isMounted) {
           setFirebaseQuestions(data);
         }
-
       } catch (error) {
-
         console.error('Error loading Logic questions:', error);
 
         if (isMounted) {
           setFirebaseQuestions([]);
         }
-
       } finally {
-
         if (isMounted) {
           setLoading(false);
         }
@@ -220,7 +203,7 @@ export default function LogicChallengeScreen({
   }, [difficulty]);
 
 
-  // COMBINE QUESTIONS
+  // Combine Questions
   const localQuestions = hardcodedQuestions[difficulty];
 
   const firebaseFormattedQuestions: LogicQuestion[] =
@@ -239,99 +222,72 @@ export default function LogicChallengeScreen({
   const currentQuestion = allQuestions[questionNumber - 1];
 
 
-  // RESET SCORE WHEN GAME STARTS
-  // TIMER
+
+  // Timer
   useEffect(() => {
-
     if (loading || gameOver) return;
-
     if (timeLeft === 0) {
       setGameOver(true);
       return;
     }
-
     const timer = setInterval(() => {
       setTimeLeft((previousTime) => previousTime - 1);
     }, 1000);
-
     return () => clearInterval(timer);
+  },
+  [timeLeft, gameOver, loading]);
 
-  }, [timeLeft, gameOver, loading]);
 
-
-  // CHECK ANSWER USING REDUX
+  // Check Answer
   const handleAnswer = (answer: string) => {
-
     if (
       selectedAnswer !== null ||
       gameOver ||
       !currentQuestion
     ) return;
-
     setSelectedAnswer(answer);
-
     if (answer === currentQuestion.answer) {
-
       dispatch(addScore(currentQuestion.points));
-
     }
-
   };
 
 
-  // NEXT QUESTION
+  // Next Question
   const handleNext = () => {
-
     if (questionNumber < allQuestions.length) {
-
       setQuestionNumber((previous) => previous + 1);
-
       setSelectedAnswer(null);
-
     } else {
-
       setGameOver(true);
-
     }
-
   };
 
 
-  // RESTART GAME
+  // Restart Game
   const handleRestart = () => {
-
     dispatch(resetScore());
-
     setTimeLeft(60);
-
     setQuestionNumber(1);
-
     setSelectedAnswer(null);
-
     setGameOver(false);
-
   };
 
 
-  // NEXT LEVEL
+  // Next Level
   const handleNextLevel = () => {
 
     const nextDifficulty =
       difficulty === 'Easy' ? 'Medium' :
       difficulty === 'Medium' ? 'Hard' : null;
-
-    if (nextDifficulty) {
-
-      navigation.replace('LogicChallenge', {
+      if (nextDifficulty) {
+        navigation.replace('LogicChallenge', {
         difficulty: nextDifficulty,
       });
-
     }
-
   };
 
 
-  // BACK TO GAMES
+  // Back to Games
   const handleBackToGames = () => {
 
     navigation.replace('Home');
@@ -339,7 +295,7 @@ export default function LogicChallengeScreen({
   };
 
 
-  // LOADING SCREEN
+  // Loading Screen
   if (loading) {
 
     return (
@@ -360,7 +316,7 @@ export default function LogicChallengeScreen({
   }
 
 
-  // MAIN SCREEN
+  // Main Screen
   return (
 
     <View style={styles.container}>
@@ -538,7 +494,7 @@ export default function LogicChallengeScreen({
 }
 
 
-// STYLES
+// Styles
 const styles = StyleSheet.create({
 
   container: {

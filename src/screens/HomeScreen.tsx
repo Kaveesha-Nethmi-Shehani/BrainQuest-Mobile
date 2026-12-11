@@ -36,15 +36,35 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
   // Logout Function
   const handleLogout = async () => {
+    console.log('Logout button clicked');
+
     try {
       await signOut(auth);
+
+      console.log('Logout successful');
+
+      Alert.alert(
+        'Logout Successful',
+        'You have logged out successfully.',
+        [
+          {
+            text: 'OK',
+            onPress: () => navigation.replace('Login'),
+          },
+        ]
+      );
+
     } catch (error) {
       console.log('Logout Error:', error);
-      Alert.alert('Error', 'Unable to logout. Please try again.');
+
+      Alert.alert(
+        'Error',
+        'Unable to logout. Please try again.'
+      );
     }
   };
 
-  // Coming Soon Challenges
+  // Coming Challenges
   const handleChallenge = (challenge: string) => {
     Alert.alert(
       `${challenge} Challenge`,
@@ -59,7 +79,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
       <ScrollView showsVerticalScrollIndicator={false}>
 
-        {/* Header */}
+        {
+        /* Header */
+        }
         <View style={styles.header}>
           <View>
             <Text style={styles.welcome}>
@@ -76,7 +98,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           </View>
         </View>
 
-        {/* Daily Challenge */}
+        {
+        /* Daily Challenge */
+        }
         <View style={styles.dailyCard}>
           <View style={styles.dailyContent}>
 
@@ -106,7 +130,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           <Text style={styles.dailyEmoji}>🏆</Text>
         </View>
 
-        {/* Categories */}
+        {
+        /* Categories */
+        }
         <View style={styles.section}>
 
           <Text style={styles.sectionTitle}>
@@ -119,7 +145,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
           <View style={styles.categoryContainer}>
 
-            {/* Math Challenge */}
+            {
+            /* Math Challenge */
+            }
             <TouchableOpacity
               style={styles.categoryCard}
               onPress={() =>
@@ -150,7 +178,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
               </Text>
             </TouchableOpacity>
 
-            {/* Memory Challenge */}
+            {
+            /* Memory Challenge */
+            }
             <TouchableOpacity
               style={styles.categoryCard}
               onPress={() =>
@@ -181,14 +211,16 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
               </Text>
             </TouchableOpacity>
 
-            {/* Logic Challenge */}
+            {
+            /* Logic Challenge */
+            }
             <TouchableOpacity
               style={styles.categoryCard}
-             onPress={() =>
-  navigation.navigate('DifficultySelection', {
-    game: 'Logic',
-  })
-}
+              onPress={() =>
+                navigation.navigate('DifficultySelection', {
+                  game: 'Logic',
+                })
+              }
             >
               <View
                 style={[
@@ -215,7 +247,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           </View>
         </View>
 
-        {/* Progress */}
+        {
+        /* Progress */
+        }
         <View style={styles.progressCard}>
 
           <Text style={styles.progressTitle}>
@@ -244,7 +278,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
 
         </View>
 
-        {/* Challenge Management Button */}
+        {
+        /* Challenge Management Button */
+        }
         <TouchableOpacity
           style={styles.managementButton}
           onPress={() => navigation.navigate('ChallengeManagement')}
@@ -254,7 +290,9 @@ export default function HomeScreen({ navigation }: HomeScreenProps) {
           </Text>
         </TouchableOpacity>
 
-        {/* Logout */}
+        {
+        /* Logout */
+        }
         <TouchableOpacity
           style={styles.logoutButton}
           onPress={handleLogout}

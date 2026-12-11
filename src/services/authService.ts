@@ -13,11 +13,7 @@ export const registerUser = async (
   email: string,
   password: string
 ) => {
-  const userCredential = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password); 
 
   await updateProfile(userCredential.user, {
     displayName: fullName,

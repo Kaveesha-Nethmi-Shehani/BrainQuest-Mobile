@@ -52,7 +52,7 @@ export const getAllChallenges = async () => {
   }
 };
 
-// READ BY GAME TYPE AND DIFFICULTY
+// Read  and difficulty
 export const getChallengesByType = async (
   type: ChallengeType,
   difficulty: DifficultyLevel
@@ -78,7 +78,7 @@ export const getChallengesByType = async (
   }
 };
 
-// UPDATE
+// Update
 export const updateChallenge = async (
   id: string,
   updatedData: Partial<BrainChallenge>
@@ -94,7 +94,7 @@ export const updateChallenge = async (
   }
 };
 
-// DELETE
+// Delete
 export const deleteChallenge = async (id: string) => {
   try {
     const challengeRef = doc(db, 'challenges', id);

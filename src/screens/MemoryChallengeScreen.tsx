@@ -56,45 +56,36 @@ export default function MemoryChallengeScreen({
 
   const difficulty = route.params.difficulty as DifficultyLevel;
 
-  // REDUX
+  // Redux
   const dispatch = useDispatch<AppDispatch>();
-
   const score = useSelector(
     (state: RootState) => state.game.score
   );
 
-  // STATES
+  // Status
   const [firebaseQuestions, setFirebaseQuestions] = useState<BrainChallenge[]>([]);
-
   const [loading, setLoading] = useState(true);
-
   const [timeLeft, setTimeLeft] = useState(60);
-
   const [questionNumber, setQuestionNumber] = useState(1);
-
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-
   const [gameOver, setGameOver] = useState(false);
-
   const [showSequence, setShowSequence] = useState(true);
 
 
-  // SEQUENCE DISPLAY TIME
+  //  Timer
   const revealTime =
     difficulty === 'Easy' ? 5000 :
     difficulty === 'Medium' ? 4000 :
     3000;
 
 
-  // RESET SCORE
+  //  Screen Change
   useEffect(() => {
-
     dispatch(resetScore());
+  }, 
+  [difficulty, dispatch]);
 
-  }, [difficulty, dispatch]);
-
-
-  // HARDCODED MEMORY QUESTIONS
+  // Hardcoded Questions
   const hardcodedQuestions: Record<DifficultyLevel, MemoryQuestion[]> = {
 
     Easy: [
@@ -172,17 +163,12 @@ export default function MemoryChallengeScreen({
   };
 
 
-  // LOAD FIREBASE QUESTIONS
+  // Load Firebase Questions
   useEffect(() => {
-
     let isMounted = true;
-
     const loadQuestions = async () => {
-
       try {
-
         setLoading(true);
-
         const data = await getChallengesByType(
           'Memory',
           difficulty
@@ -192,10 +178,9 @@ export default function MemoryChallengeScreen({
           setFirebaseQuestions(data);
         }
 
-      } catch (error) {
+      }catch (error) {
 
         console.error('Error loading Memory questions:', error);
-
         if (isMounted) {
           setFirebaseQuestions([]);
         }
@@ -219,7 +204,7 @@ export default function MemoryChallengeScreen({
   }, [difficulty]);
 
 
-  // COMBINE QUESTIONS
+  // Combine Questions
   const localQuestions = hardcodedQuestions[difficulty];
 
   const firebaseFormattedQuestions: MemoryQuestion[] =
@@ -237,15 +222,10 @@ export default function MemoryChallengeScreen({
   ];
 
   const currentQuestion = allQuestions[questionNumber - 1];
-
-
-  // RESET SEQUENCE DISPLAY FOR EACH QUESTION
+  
   useEffect(() => {
-
     if (loading || gameOver || !currentQuestion) return;
-
     setShowSequence(true);
-
     const timeout = setTimeout(() => {
       setShowSequence(false);
     }, revealTime);
@@ -255,11 +235,9 @@ export default function MemoryChallengeScreen({
   }, [questionNumber, loading, gameOver, revealTime]);
 
 
-  // TIMER
+  // Timer
   useEffect(() => {
-
     if (loading || gameOver) return;
-
     if (timeLeft === 0) {
       setGameOver(true);
       return;
@@ -274,7 +252,7 @@ export default function MemoryChallengeScreen({
   }, [timeLeft, gameOver, loading]);
 
 
-  // CHECK ANSWER USING REDUX
+  // Using Rexdux
   const handleAnswer = (answer: string) => {
 
     if (
@@ -284,9 +262,7 @@ export default function MemoryChallengeScreen({
     ) return;
 
     setSelectedAnswer(answer);
-
     if (answer === currentQuestion.answer) {
-
       dispatch(addScore(currentQuestion.points));
 
     }
@@ -294,17 +270,13 @@ export default function MemoryChallengeScreen({
   };
 
 
-  // NEXT QUESTION
+  // Next Question
   const handleNext = () => {
-
     if (questionNumber < allQuestions.length) {
-
       setQuestionNumber((previous) => previous + 1);
-
       setSelectedAnswer(null);
 
     } else {
-
       setGameOver(true);
 
     }
@@ -312,25 +284,19 @@ export default function MemoryChallengeScreen({
   };
 
 
-  // RESTART GAME
+  
+  // Reset Current Level
   const handleRestart = () => {
-
     dispatch(resetScore());
-
     setTimeLeft(60);
-
     setQuestionNumber(1);
-
     setSelectedAnswer(null);
-
     setShowSequence(true);
-
     setGameOver(false);
-
   };
 
 
-  // NEXT LEVEL
+  // Next Level
   const handleNextLevel = () => {
 
     const nextDifficulty =
@@ -348,15 +314,14 @@ export default function MemoryChallengeScreen({
   };
 
 
-  // BACK TO GAMES
+  // Back to Games
   const handleBackToGames = () => {
-
     navigation.replace('Home');
 
   };
 
 
-  // LOADING SCREEN
+  // Use the JSX
   if (loading) {
 
     return (
